@@ -136,9 +136,8 @@ header h1{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0;font-weight
 .pill{display:inline-block;min-width:64px;text-align:center;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
 .pill.up{background:var(--okbg)}.pill.down{background:var(--redbg)}.pill.n{background:var(--soft);color:var(--mute)}
 @media(max-width:600px){.ct td,.ct th{padding:8px 6px}.ct{font-size:14px}.pill{min-width:52px}.ct th:nth-child(4),.ct tr:not(.g) td:nth-child(4){display:none}}
-.cols{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"a1 a2 a3 a4" "a5 a2 a3 a4";grid-template-rows:auto 1fr;align-items:start}
-@media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a1 a2" "a5 a2" "a3 a4";grid-template-rows:auto 1fr auto}}
-@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"a1" "a2" "a3" "a4" "a5";grid-template-rows:none}}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(var(--nc,4),minmax(0,1fr));align-items:start}
+.ccol{display:flex;flex-direction:column;gap:12px}
 .cax{border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px;background:var(--card)}
 .cah{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px;padding-bottom:8px;border-bottom:2px solid var(--head)}
 .cah i{font-style:normal;width:24px;height:24px;border-radius:7px;background:var(--head);color:#fff;display:grid;place-items:center;font-size:13px}
@@ -302,14 +301,17 @@ const DAYS=[
 {d:"2026-12-14",op:3,st:0,cap:3000,iS:0,eS:22788.4,iQ:null,eQ:1206,dC:11725.09,dL:7783,cpt:14.5,cin:15000,cP:1526,crP:2710,oth:0,cout:12160,net:2840,bal:26966,
  risks:["عدم وجود امين مستودع للكسارات", "عدم وجود ميكانيكي قلابات و فورمن للورشة", "عدم وجود فورمن للكسارات"]},
 {d:"2026-12-15",op:3,st:0,cap:3000,iS:937,eS:30133.45,iQ:56.81,eQ:1390.5,dC:13111.07,dL:8703,cpt:14.5,cin:0,cP:1514,crP:null,oth:null,cout:0,net:0,bal:26966,
- risks:["عدم وجود امين مستودع للكسارات", "عدم وجود ميكانيكي قلابات و فورمن للورشة", "عدم وجود فورمن للكسارات", "توفير سيولة"]}
+ risks:["عدم وجود امين مستودع للكسارات", "عدم وجود ميكانيكي قلابات و فورمن للورشة", "عدم وجود فورمن للكسارات", "توفير سيولة"]},
+{d:"2026-12-16",op:3,st:0,cap:3000,iS:496,eS:22020,iQ:27.56,eQ:1010,dC:12375.8975,dL:8215,cpt:14.5,cin:50000,cP:959,crP:0,oth:0,cout:63298,net:-13298,bal:13667,
+ risks:["عدم وجود امين مستودع للكسارات", "عدم وجود ميكانيكي قلابات و فورمن للورشة", "عدم وجود فورمن للكسارات", "توفير سيولة"],
+ sup:[{n: "مصنع محيط التشييد", q: {"3/8": 15, "3/4": 8}}, {n: "مصنع قمة الجودة", q: {"3/8": 2, "3/4": 2}}, {n: "شركة الفريد", q: {"3/8": 4, "3/4": 4}}, {n: "شركة ردكو", q: {"3/8": 4, "3/4": 5, "3/16": 4}}, {n: "شركة ربوع مكة", q: {"3/8": 3, "3/4": 3}}, {n: "شركة اتحاد العصر الذهبي", q: {"3/8": 2, "3/4": 2}}, {n: "شركة سما الاعمال", q: {"3/8": 4, "3/4": 5}}]}
 ];
 
 const RISKS={
-"عدم وجود امين مستودع للكسارات":{e:"عدم تفعيل نظام اسكون لاضافة و صرف قطع الغيار و الديزل من مستودع الكسارة",lvl:"عالي"},
+"عدم وجود امين مستودع للكسارات":{e:"عدم تفعيل نظام اسكون لاضافة و صرف قطع الغيار و الديزل و المواد من مستودع الكسارة",lvl:"عالي"},
 "عدم وجود ميكانيكي قلابات و فورمن للورشة":{e:"كثرة اعطال المعدات و القلابات مما يؤثر علي الانتاجية للكسارة",lvl:"عالي"},
 "عدم وجود فورمن للكسارات":{e:"يؤدي الي عدم متابعة سير العملية الانتاجية بشكل دقيق مما يؤثر علي الانتاجية",lvl:"عالي"},
-"توفير سيولة":{e:"برجاء توفير سيولة لازمة للديزل و التفتيت و قطع الغيار و الزيوت و الشحن.",lvl:"عالي"}
+"توفير سيولة":{e:"برجاء توفير سيولة لازمة للديزل و التفتيت و قطع الغيار.",lvl:"عالي"}
 };
 /* ================================================================================ */
 const $=id=>document.getElementById(id);
@@ -328,7 +330,8 @@ DAYS.sort((a,b)=>a.d<b.d?-1:1);
 DAYS.forEach(r=>{
  r.tS=(r.iS??0)+(r.eS??0);r.tQ=(r.iQ??0)+(r.eQ??0);
  r.lpt=r.tQ&&r.dL!=null?r.dL/r.tQ:null;r.mar=r.tS-(r.dC??0);r.ds=r.tS&&r.dC!=null?r.dC/r.tS*100:null;
- r.pE=r.eQ?r.eS/r.eQ:null;r.pI=r.iQ&&r.iS?r.iS/r.iQ:null;r.pL=r.dL?r.dC/r.dL:null;r.nR=r.risks.length;r.nH=r.risks.filter(k=>RISKS[k]?.lvl==='عالي').length;
+ r.pE=r.eQ?r.eS/r.eQ:null;r.pI=r.iQ&&r.iS?r.iS/r.iQ:null;r.pL=r.dL?r.dC/r.dL:null;r.nR=r.risks.length;
+ const sq=z=>r.sup?r.sup.reduce((a,x)=>a+(x.q[z]||0),0):null;r.s38=sq('3/8');r.s34=sq('3/4');r.s316=sq('3/16');r.sT=r.sup?r.s38+r.s34+r.s316:null;r.sN=r.sup?r.sup.length:null;r.nH=r.risks.filter(k=>RISKS[k]?.lvl==='عالي').length;
 });
 
 /* [المفتاح، الاسم، الوحدة، الكسور، الزيادة جيدة؟ (null محايد)، محسوب؟] */
@@ -345,20 +348,23 @@ const AX=[
  {id:4,title:'حركة النقدية',main:'cash',mainT:'الكاش إن والكاش أوت ورصيد نهاية اليوم (ريال)',els:[
   ['cin','الكاش إن','ريال',0,true],['cP','المشتريات النقدية','ريال',0,false],['crP','المشتريات الآجلة','ريال',0,false],
   ['oth','أخرى','ريال',0,false],['cout','إجمالي الكاش أوت','ريال',0,false],['net','صافي الحركة','ريال',0,true],['bal','الرصيد في نهاية اليوم','ريال',0,true]]},
- {id:5,title:'المخاطر',main:'risk',mainT:'خريطة تكرار المخاطر عبر الأيام',els:[['nR','عدد المخاطر المسجلة','خطر',0,false],['nH','مخاطر بمستوى عالي','خطر',0,false]]}
+ {id:5,title:'المخاطر',main:'risk',mainT:'خريطة تكرار المخاطر عبر الأيام',els:[['nR','عدد المخاطر المسجلة','خطر',0,false],['nH','مخاطر بمستوى عالي','خطر',0,false]]},
+ {id:6,title:'كمية مواد التوريد يومياً',main:'sup',mainT:'كمية مواد التوريد حسب المقاس (رد)',els:[['sT','إجمالي التوريد','رد',0,null,1],['s38','مقاس 3/8','رد',0,null],['s34','مقاس 3/4','رد',0,null],['s316','مقاس 3/16','رد',0,null],['sN','عدد الموردين','مورد',0,null,1]]}
 ];
+const SZC={'3/8':'#13607f','3/4':'#5fa8c6','3/16':'#b9d8e6'};
 const ELS=AX.flatMap(a=>a.els);
 const LEG={
  crush:'<span><b style="background:var(--ext)"></b>شغالة</span><span><b style="background:var(--red)"></b>متوقفة / صيانة</span>',
  sales:'<span><b style="background:var(--ext)"></b>خارجية</span><span><b style="background:var(--int)"></b>داخلية</span>',
  cost:'<span><b style="background:var(--int)"></b>المبيعات</span><span><b style="background:var(--red)"></b>الديزل</span><span>الرقم = الديزل من المبيعات</span>',
  cash:'<span><b style="background:var(--ok)"></b>كاش إن</span><span><b style="background:var(--red)"></b>كاش أوت</span><span><b class="ln" style="background:var(--ext)"></b>الرصيد</span>',
+ sup:Object.entries(SZC).map(([k,c])=>`<span><b style="background:${c}"></b>مقاس ${k}</span>`).join(''),
  risk:'<span><b style="background:var(--red)"></b>مسجل</span><span><b style="background:var(--soft);border:1px solid var(--line)"></b>غير مسجل</span>'
 };
 $('axes').innerHTML=AX.map(a=>`<section class="wrap axis" id="p-ax${a.id}">
  <div class="card"><div class="hd"><h2 style="font-size:17px">${a.mainT}</h2><div class="legend">${LEG[a.main]}</div></div>
   <div class="cv" data-main="${a.main}"><canvas role="img" aria-label="${a.mainT}"></canvas><div class="tip"></div></div></div>
- ${a.id===5?'<ul class="risks" id="risks"></ul>':''}
+ ${a.id===5?'<ul class="risks" id="risks"></ul>':''}${a.id===6?'<div class="card" style="margin-top:10px"><div class="hd"><h2 style="font-size:17px">الموردين — <span id="supDay"></span></h2><span class="cap">الكمية بالرد</span></div><div class="scroll"><table class="dt" id="supTbl"></table></div></div>':''}
  <div class="els">${a.els.map(e=>`<div class="card el${e[5]?' calc':''}" data-k="${e[0]}"><span class="k">${e[1]}</span><span class="v"></span><span class="c"></span><div class="mc"><canvas aria-hidden="true"></canvas></div><div class="ft"></div></div>`).join('')}</div>
 </section>`).join('');
 
@@ -406,7 +412,9 @@ function render(){
  const ce=e=>{const c=r[e[0]],o=p?p[e[0]]:null,mx=Math.max(Math.abs(c??0),Math.abs(o??0))||1,w=v=>v==null?0:Math.max(2,Math.abs(v)/mx*100);
   const bar=(v,cls,d)=>`<div class="br"><span class="bd num">${d}</span><span class="bt"><i class="${cls}" style="width:${w(v)}%"></i></span><span class="bv num">${v==null?'<span class="miss">غير مسجل</span>':fmt(v,e)}</span></div>`;
   return`<div class="ce" data-k="${e[0]}" tabindex="0" role="button"><div class="ch"><span>${e[1]}</span>${p?chg(c,o,e[4],1):''}</div>${bar(c,'cur',lbl(r.d))}${p?bar(o,'old',lbl(p.d)):''}</div>`};
- $('cmpCols').innerHTML=AX.map(a=>`<div class="cax" style="grid-area:a${a.id}"><div class="cah" data-ax="${a.id}" tabindex="0" role="button"><i>${a.id}</i>${a.title}</div>${a.els.map(ce).join('')}</div>`).join('');
+ const W=innerWidth,G=W>1100?[[1,6],[2],[3],[4,5]]:W>640?[[1,6,3],[2,4,5]]:[[1,2,3,4,5,6]];$('cmpCols').style.setProperty('--nc',G.length);
+ const blk=a=>`<div class="cax"><div class="cah" data-ax="${a.id}" tabindex="0" role="button"><i>${a.id}</i>${a.title}</div>${a.els.map(ce).join('')}</div>`;
+ $('cmpCols').innerHTML=G.map(c=>`<div class="ccol">${c.map(i=>blk(AX.find(a=>a.id===i))).join('')}</div>`).join('');
  /* كروت العناصر */
  ELS.forEach(e=>{const c=document.querySelector(`.el[data-k="${e[0]}"]`);if(!c)return;
   c.querySelector('.v').innerHTML=val(r[e[0]],e);
@@ -422,6 +430,7 @@ function render(){
  const miss=[['المشتريات الآجلة',r.crP],['أخرى',r.oth]].filter(x=>x[1]==null).map(x=>x[0]);
  if(r.iS>0&&r.iQ==null)miss.push('كمية المبيعات الداخلية');
  if(miss.length)C.push(['bad','خانات غير معبأة: '+miss.join('، ')+'.']);
+ const fs=DAYS.find(x=>x.sup);if(fs&&r.d>fs.d&&!r.sup)C.push(['bad','كمية مواد التوريد غير مسجلة في هذا اليوم.']);
  if(r.iS===0&&r.iQ==null)C.push(['bad','المبيعات الداخلية صفر والكمية غير مسجلة — يرجى التأكد.']);
  if(r.cin!=null&&r.cout!=null&&r.net!=null&&Math.abs(r.cin-r.cout-r.net)>1)C.push(['bad',`صافي الحركة المسجل ${nf(r.net)} لا يساوي الكاش إن − الكاش أوت (${nf(r.cin-r.cout)}).`]);
  if(r.cP>0&&r.cout===0)C.push(['bad',`مشتريات نقدية ${nf(r.cP)} ريال والكاش أوت مسجل صفر.`]);
@@ -433,11 +442,13 @@ function render(){
  $('checks').innerHTML=C.map(c=>`<li class="${c[0]}"><span>${esc(c[1])}</span></li>`).join('');
 
  /* جدول الفترة */
- const H=['اليوم','مبيعات داخلية','مبيعات خارجية','الإجمالي','الكمية (طن)','الديزل (ريال)','الديزل (لتر)','لتر/طن','بعد الديزل','الكاش إن','الكاش أوت','الرصيد'];
+ const H=['اليوم','مبيعات داخلية','مبيعات خارجية','الإجمالي','الكمية (طن)','الديزل (ريال)','الديزل (لتر)','لتر/طن','بعد الديزل','الكاش إن','الكاش أوت','الرصيد','التوريد (رد)'];
  const T=a=>DAYS.reduce((s,x)=>s+(x[a]||0),0),tq=T('tQ'),tl=T('dL');
- const cells=x=>[[x.iS],[x.eS],[x.tS],[x.tQ,1],[x.dC],[x.dL],[x.lpt,1],[x.mar],[x.cin],[x.cout],[x.bal]];
- $('all').innerHTML=`<thead><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${DAYS.map((x,i)=>`<tr data-i="${i}" class="${i===sel?'sel':i===ci?'cmp':''}"><td>${nm(x)}</td>${cells(x).map(v=>`<td class="num">${nf(v[0],v[1]||0)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>الإجمالي (${DAYS.length} أيام)</td>${[[T('iS')],[T('eS')],[T('tS')],[tq,1],[T('dC')],[tl],[tl/tq,1],[T('mar')],[T('cin')],[T('cout')],[null]].map(v=>`<td class="num">${nf(v[0],v[1]||0)}</td>`).join('')}</tr></tfoot>`;
+ const cells=x=>[[x.iS],[x.eS],[x.tS],[x.tQ,1],[x.dC],[x.dL],[x.lpt,1],[x.mar],[x.cin],[x.cout],[x.bal],[x.sT]];
+ $('all').innerHTML=`<thead><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${DAYS.map((x,i)=>`<tr data-i="${i}" class="${i===sel?'sel':i===ci?'cmp':''}"><td>${nm(x)}</td>${cells(x).map(v=>`<td class="num">${nf(v[0],v[1]||0)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>الإجمالي (${DAYS.length} أيام)</td>${[[T('iS')],[T('eS')],[T('tS')],[tq,1],[T('dC')],[tl],[tl/tq,1],[T('mar')],[T('cin')],[T('cout')],[null],[T('sT')]].map(v=>`<td class="num">${nf(v[0],v[1]||0)}</td>`).join('')}</tr></tfoot>`;
 
+ $('supDay').textContent=nm(r);const SZ=Object.keys(SZC);
+ $('supTbl').innerHTML=r.sup?`<thead><tr><th>المورد</th>${SZ.map(z=>`<th>${z}</th>`).join('')}<th>الإجمالي</th></tr></thead><tbody>${r.sup.map(x=>`<tr><td>${esc(x.n)}</td>${SZ.map(z=>`<td class="num">${x.q[z]||'—'}</td>`).join('')}<td class="num"><b>${SZ.reduce((a,z)=>a+(x.q[z]||0),0)}</b></td></tr>`).join('')}<tr class="sel"><td>الإجمالي</td>${SZ.map(z=>`<td class="num">${r['s'+z.replace('/','')]}</td>`).join('')}<td class="num">${r.sT}</td></tr></tbody>`:'<tbody><tr><td><span class="miss">لم تُسجل كمية مواد التوريد في هذا اليوم</span></td></tr></tbody>';
  fillEl();sparks();draws.forEach(f=>f());
 }
 function stats(e){
@@ -541,6 +552,9 @@ const CH={
   pts.forEach(([a,b],i)=>{const low=i>0&&i<DAYS.length-1&&DAYS[i].bal<DAYS[i-1].bal&&DAYS[i+1].bal>DAYS[i].bal;dot(g,a,b,i===sel?6:4,i===sel?C.red:C.ext,'#fff');label(g,short(DAYS[i].bal),a,low?b+24:b-9,i===sel?C.red:C.mute,i===sel)})},
   tip:r=>T1(r)+`<span style="color:var(--ok)">كاش إن: <span class="num">${nf(r.cin)}</span></span><br><span style="color:var(--red)">كاش أوت: <span class="num">${nf(r.cout)}</span></span><br>صافي: <span class="num">${nf(r.net)}</span><br>الرصيد: <b class="num">${nf(r.bal)}</b>`}
 };
+CH.sup={max:()=>Math.max(1,...DAYS.map(r=>r.sT||0)),paint(g,{x,y,bw}){const w=Math.min(56,bw*.5);
+  DAYS.forEach((r,i)=>{if(!r.sup){label(g,'غير مسجل',x(i),y(0)-6,C.warn,false,12);return}g.globalAlpha=A(i);let b=0;Object.entries(SZC).forEach(([z,c])=>{const v=r['s'+z.replace('/','')]||0;if(!v)return;g.fillStyle=c;g.fillRect(x(i)-w/2,y(b+v),w,y(b)-y(b+v));b+=v});g.globalAlpha=1;label(g,r.sT+' رد',x(i),y(r.sT)-6,i===sel?C.ink:C.mute,i===sel)})},
+ tip:r=>T1(r)+(r.sup?Object.keys(SZC).map(z=>`${z}: <b>${r['s'+z.replace('/','')]}</b>`).join('<br>')+`<br>الإجمالي: <b>${r.sT}</b> رد · ${r.sN} موردين`:'غير مسجل')};
 document.querySelectorAll('.cv[data-main]').forEach(box=>{const k=box.dataset.main;if(CH[k])axisChart(box,CH[k])});
 
 (function(){
@@ -593,7 +607,7 @@ CH.el={max:()=>curEl?Math.max(0,...DAYS.map(r=>r[curEl[0]]??0)):1,paint(g,{x,y,b
    label(g,fmt(t,e),x(i),y(Math.max(t,0))-6,i===sel?C.ink:C.mute,i===sel,12)})},
  tip:r=>curEl?`<b>${nm(r)}</b><br>${curEl[1]}: <b class="num">${r[curEl[0]]==null?'غير مسجل':fmt(r[curEl[0]],curEl)}</b>`:''};
 axisChart(document.querySelector('.cv[data-main="el"]'),CH.el);
-addEventListener('resize',sparks);
+let lastG=innerWidth>1100?3:innerWidth>640?2:1;addEventListener('resize',()=>{sparks();const g=innerWidth>1100?3:innerWidth>640?2:1;if(g!==lastG){lastG=g;render()}});
 addEventListener('hashchange',()=>{const i=DAYS.findIndex(r=>'d'+r.d===location.hash.slice(1));if(i>=0)pick(i)});
 render();
 }
